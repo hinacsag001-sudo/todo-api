@@ -1,3 +1,5 @@
+import itertools
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -14,6 +16,22 @@ class Task(BaseModel):
     done: bool = False
 
 
+class TaskOut(Task):
+    """What we send back: the task plus its id."""
+    id: int
+
+
+# In-memory "database". Resets every time the server restarts — that's expected.
+tasks: dict[int, Task] = {}
+next_id = itertools.count(1)
+
+
 @app.get("/")
 def root():
     return {"message": "To-Do API is running. Visit /docs for Swagger UI."}
+
+
+@app.get("/tasks", response_model=list[TaskOut])
+def get_tasks():
+    """READ (all): list every task."""
+    return [TaskOut(id=task_id, **task.dict()) for task_id, task in tasks.items()]
