@@ -52,3 +52,12 @@ def get_task(task_id: int):
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     return TaskOut(id=task_id, **task.dict())
+
+
+@app.put("/tasks/{task_id}", response_model=TaskOut)
+def update_task(task_id: int, task: Task):
+    """UPDATE: replace an existing task's title/done, or 404 if it doesn't exist."""
+    if task_id not in tasks:
+        raise HTTPException(status_code=404, detail="Task not found")
+    tasks[task_id] = task
+    return TaskOut(id=task_id, **task.dict())
