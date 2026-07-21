@@ -35,3 +35,11 @@ def root():
 def get_tasks():
     """READ (all): list every task."""
     return [TaskOut(id=task_id, **task.dict()) for task_id, task in tasks.items()]
+
+
+@app.post("/tasks", response_model=TaskOut, status_code=201)
+def create_task(task: Task):
+    """CREATE: add a new task and return it with its new id."""
+    task_id = next(next_id)
+    tasks[task_id] = task
+    return TaskOut(id=task_id, **task.dict())
