@@ -1,6 +1,6 @@
 import itertools
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(
@@ -42,4 +42,13 @@ def create_task(task: Task):
     """CREATE: add a new task and return it with its new id."""
     task_id = next(next_id)
     tasks[task_id] = task
+    return TaskOut(id=task_id, **task.dict())
+
+
+@app.get("/tasks/{task_id}", response_model=TaskOut)
+def get_task(task_id: int):
+    """READ (one): fetch a single task by id, or 404 if it doesn't exist."""
+    task = tasks.get(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
     return TaskOut(id=task_id, **task.dict())
