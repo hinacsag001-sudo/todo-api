@@ -61,3 +61,11 @@ def update_task(task_id: int, task: Task):
         raise HTTPException(status_code=404, detail="Task not found")
     tasks[task_id] = task
     return TaskOut(id=task_id, **task.dict())
+
+
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int):
+    """DELETE: remove a task, or 404 if it doesn't exist."""
+    if task_id not in tasks:
+        raise HTTPException(status_code=404, detail="Task not found")
+    del tasks[task_id]
